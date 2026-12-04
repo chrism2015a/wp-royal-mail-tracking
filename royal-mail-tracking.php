@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Royal Mail Tracking
  * Description: Add Royal Mail tracking information to WooCommerce orders and allow customers to check delivery status.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: Royal Mail Tracking
  * Author URI: https://github.com/
  * License: GPL v2 or later
@@ -21,18 +21,10 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-// Define plugin constants.
-define( 'RMT_VERSION', '1.0.0' );
-define( 'RMT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
-define( 'RMT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-define( 'RMT_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
-
 /**
- * Main Royal Mail Tracking Plugin Class
- *
- * @package RoyalMailTracking
+ * Royal Mail Tracking Plugin
  */
-final class RoyalMail_Tracking {
+class RoyalMail_Tracking {
 
     /**
      * The single instance of the class.
@@ -40,6 +32,34 @@ final class RoyalMail_Tracking {
      * @var RoyalMail_Tracking
      */
     private static $instance = null;
+
+    /**
+     * Plugin directory path.
+     *
+     * @var string
+     */
+    public $plugin_dir = '';
+
+    /**
+     * Plugin URL.
+     *
+     * @var string
+     */
+    public $plugin_url = '';
+
+    /**
+     * Plugin basename.
+     *
+     * @var string
+     */
+    public $plugin_basename = '';
+
+    /**
+     * Version.
+     *
+     * @var string
+     */
+    public $version = '1.0.0';
 
     /**
      * Gets the instance.
@@ -57,24 +77,21 @@ final class RoyalMail_Tracking {
      * Constructor.
      */
     private function __construct() {
-        $this->define_constants();
-        $this->init_hooks();
-    }
+        $this->plugin_dir  = trailingslashit( plugin_dir_path( __FILE__ ) );
+        $this->plugin_url  = trailingslashit( plugin_dir_url( __FILE__ ) );
+        $this->plugin_basename = plugin_basename( __FILE__ );
+        $this->version     = '1.0.0';
 
-    /**
-     * Define plugin constants.
-     */
-    private function define_constants() {
-        // Already defined above.
+        $this->init_hooks();
     }
 
     /**
      * Initialize hooks.
      */
     private function init_hooks() {
-        // Activation/deactivation hooks.
-        register_activation_hook( RMT_PLUGIN_BASENAME, array( 'RoyalMail_Tracking_Activator', 'activate' ) );
-        register_deactivation_hook( RMT_PLUGIN_BASENAME, array( 'RoyalMail_Tracking_Activator', 'deactivate' ) );
+        // Activation/deactivation hooks (must use globals before plugin is included).
+        register_activation_hook( $this->plugin_basename, array( $this, 'activate' ) );
+        register_deactivation_hook( $this->plugin_basename, array( $this, 'deactivate' ) );
 
         // Load plugin files.
         add_action( 'plugins_loaded', array( $this, 'load_plugin_textdomain' ) );
@@ -83,6 +100,34 @@ final class RoyalMail_Tracking {
         // Admin hooks.
         add_action( 'admin_init', array( $this, 'register_settings' ) );
         add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
+    }
+
+    /**
+     * Plugin activation.
+     */
+    public function activate() {
+        // Set default options.
+        $defaults = array(
+            'rmt_api_key'    => '',
+            'rmt_partner_id' => '',
+            'rmt_test_mode'  => 0,
+        );
+
+        foreach ( $defaults as $option => $value ) {
+            if ( ! get_option( $option ) ) {
+                add_option( $option, $value );
+            }
+        }
+
+        flush_rewrite_rules();
+    }
+
+    /**
+     * Plugin deactivation.
+     */
+    public function deactivate() {
+        wp_clear_scheduled_hook( 'rmt_caching_cleanup' );
+        flush_rewrite_rules();
     }
 
     /**
@@ -96,24 +141,20 @@ final class RoyalMail_Tracking {
         }
 
         // Include files.
-        require_once RMT_PLUGIN_DIR . 'includes/class-activator.php';
-        require_once RMT_PLUGIN_DIR . 'includes/class-api.php';
-        require_once RMT_PLUGIN_DIR . 'includes/class-admin.php';
-        require_once RMT_PLUGIN_DIR . 'includes/class-frontend.php';
+        require_once $this->plugin_dir . 'includes/class-api.php';
+        require_once $this->plugin_dir . 'includes/class-admin.php';
+        require_once $this->plugin_dir . 'includes/class-frontend.php';
 
         // Initialize classes.
         RoyalMail_Tracking_Admin::instance();
         RoyalMail_Tracking_Frontend::instance();
-
-        // Trigger admin notice if WooCommerce gets deactivated.
-        register_deactivation_hook( __FILE__, array( $this, 'woocommerce_deactivated_notice' ) );
     }
 
     /**
      * Load plugin text domain.
      */
     public function load_plugin_textdomain() {
-        load_plugin_textdomain( 'royal-mail-tracking', false, dirname( RMT_PLUGIN_BASENAME ) . '/languages' );
+        load_plugin_textdomain( 'royal-mail-tracking', false, dirname( $this->plugin_basename ) . '/languages' );
     }
 
     /**
@@ -218,30 +259,6 @@ final class RoyalMail_Tracking {
                     '</a>'
                 );
                 ?>
-            </p>
-        </div>
-        <?php
-    }
-
-    /**
-     * WooCommerce deactivated admin notice.
-     */
-    public function woocommerce_deactivated_notice() {
-        if ( get_option( 'rmt_woocommerce_deactivated_notice' ) ) {
-            return;
-        }
-        add_action( 'admin_notices', array( $this, 'woocommerce_deactivated_message' ) );
-        update_option( 'rmt_woocommerce_deactivated_notice', '1' );
-    }
-
-    /**
-     * WooCommerce deactivated message.
-     */
-    public function woocommerce_deactivated_message() {
-        ?>
-        <div class="notice notice-warning">
-            <p>
-                <?php esc_html_e( 'WooCommerce has been deactivated. Royal Mail Tracking will not function without WooCommerce.', 'royal-mail-tracking' ); ?>
             </p>
         </div>
         <?php

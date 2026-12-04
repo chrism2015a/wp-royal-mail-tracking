@@ -1,0 +1,221 @@
+/* Royal Mail Tracking - Frontend Styles */
+.rmt-tracking-widget {
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 30px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.rmt-widget-title {
+    margin-top: 0;
+    margin-bottom: 25px;
+    text-align: center;
+    color: #333;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 15px;
+}
+
+.rmt-form-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.rmt-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.rmt-form-group label {
+    font-weight: 600;
+    color: #555;
+    font-size: 14px;
+}
+
+.rmt-input {
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+}
+
+.rmt-input:focus {
+    border-color: #0073aa;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(0,115,170,0.2);
+}
+
+.rmt-submit-button {
+    padding: 14px 30px;
+    background: #0073aa;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.rmt-submit-button:hover {
+    background: #005a87;
+}
+
+.rmt-submit-button:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.rmt-tracking-result {
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 6px;
+}
+
+.rmt-result-success {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+}
+
+.rmt-result-error {
+    background: #fff5f5;
+    border: 1px solid #feb2b2;
+    color: #c53030;
+}
+
+.rmt-tracking-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.rmt-tracking-status-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.rmt-status-delivered {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.rmt-status-in-transit,
+.rmt-status-collected,
+.rmt-status-out-for-delivery {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.rmt-status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.rmt-tracking-events {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.rmt-tracking-event {
+    display: flex;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.rmt-tracking-event:last-child {
+    border-bottom: none;
+}
+
+.rmt-event-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #d1d5db;
+    margin-top: 5px;
+    flex-shrink: 0;
+}
+
+.rmt-event-indicator.latest {
+    background: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+}
+
+.rmt-event-details {
+    flex: 1;
+}
+
+.rmt-event-status {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.rmt-event-description {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.rmt-event-meta {
+    display: flex;
+    gap: 20px;
+    font-size: 13px;
+    color: #888;
+}
+
+.rmt-tracking-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.rmt-info-item label {
+    display: block;
+    font-size: 12px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.rmt-info-item span {
+    font-weight: 600;
+    color: #333;
+}
+
+@media (max-width: 600px) {
+    .rmt-tracking-widget {
+        margin: 15px;
+        padding: 20px;
+    }
+    .rmt-tracking-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .rmt-event-meta {
+        flex-direction: column;
+        gap: 5px;
+    }
+}
