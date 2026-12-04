@@ -1,0 +1,38 @@
+/**
+ * Royal Mail Tracking Admin Styles
+ */
+.rmt-tracking-container .widefat {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.rmt-tracking-container .widefat th {
+    width: 25%;
+}
+
+.rmt-tracking-container .rmt-status-success {
+    background: #d1e7dd;
+    border-left: 4px solid #198754;
+    padding: 10px 15px;
+    margin-top: 10px;
+}
+
+.rmt-tracking-container .rmt-status-error {
+    background: #f8d7da;
+    border-left: 4px solid #dc3545;
+    padding: 10px 15px;
+    margin-top: 10px;
+}
+
+.rmt-tracking-container tr.rmt-row-delivered {
+    background-color: #d1e7dd;
+}
+
+.rmt-tracking-container tr.rmt-row-pending {
+    background-color: #fff3cd;
+}
+
+.rmt-tracking-container .spinner {
+    float: none;
+    visibility: visible;
+}

@@ -146,7 +146,7 @@ class RoyalMail_Tracking {
         require_once $this->plugin_dir . 'includes/class-frontend.php';
 
         // Initialize classes.
-        RoyalMail_Tracking_Admin::instance();
+        RoyalMail_Tracking_Admin::instance( $this->plugin_url, $this->version );
         RoyalMail_Tracking_Frontend::instance();
     }
 
@@ -267,3 +267,14 @@ class RoyalMail_Tracking {
 
 // Initialize the plugin.
 RoyalMail_Tracking::get_instance();
+
+// Define plugin constants for use across classes.
+if ( ! defined( 'RMT_PLUGIN_DIR' ) ) {
+    define( 'RMT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+}
+if ( ! defined( 'RMT_PLUGIN_URL' ) ) {
+    define( 'RMT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+}
+if ( ! defined( 'RMT_VERSION' ) ) {
+    define( 'RMT_VERSION', '1.0.2' );
+}

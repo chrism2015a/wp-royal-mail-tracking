@@ -22,21 +22,42 @@ class RoyalMail_Tracking_Admin {
     private static $instance = null;
 
     /**
+     * Plugin URL.
+     *
+     * @var string
+     */
+    private $plugin_url = '';
+
+    /**
+     * Plugin version.
+     *
+     * @var string
+     */
+    private $version = '';
+
+    /**
      * Gets the instance.
      *
+     * @param string $plugin_url Plugin URL.
+     * @param string $version    Plugin version.
      * @return RoyalMail_Tracking_Admin
      */
-    public static function instance() {
+    public static function instance( $plugin_url = '', $version = '' ) {
         if ( null === self::$instance ) {
-            self::$instance = new self();
+            self::$instance = new self( $plugin_url, $version );
         }
         return self::$instance;
     }
 
     /**
      * Constructor.
+     *
+     * @param string $plugin_url Plugin URL.
+     * @param string $version    Plugin version.
      */
-    private function __construct() {
+    private function __construct( $plugin_url = '', $version = '' ) {
+        $this->plugin_url = $plugin_url;
+        $this->version    = $version;
         $this->init_hooks();
     }
 
@@ -110,90 +131,12 @@ class RoyalMail_Tracking_Admin {
                 <button type="button" class="button" id="rmt-add-tracking"><?php esc_html_e( 'Add Tracking Number', 'royal-mail-tracking' ); ?></button>
             </p>
 
+            <!-- Hidden fields for JS access -->
+            <input type="hidden" id="rmt_ajax_nonce" value="<?php echo wp_create_nonce( 'rmt_ajax_nonce' ); ?>" />
+            <input type="hidden" id="rmt_order_id" value="<?php echo $post->ID; ?>" />
+
             <div class="rmt-status-message" style="margin-top: 15px; display: none;"></div>
         </div>
-
-        <style>
-            .rmt-tracking-container .rmt-status-success {
-                background: #d1e7dd;
-                border-left: 4px solid #198754;
-                padding: 10px 15px;
-                margin-top: 10px;
-            }
-            .rmt-tracking-container .rmt-status-error {
-                background: #f8d7da;
-                border-left: 4px solid #dc3545;
-                padding: 10px 15px;
-                margin-top: 10px;
-            }
-            .rmt-tracking-container tr.rmt-row-delivered {
-                background-color: #d1e7dd;
-            }
-            .rmt-tracking-container tr.rmt-row-pending {
-                background-color: #fff3cd;
-            }
-            .rmt-tracking-container .spinner {
-                float: none;
-                visibility: visible;
-            }
-        </style>
-
-        <script>
-        jQuery(document).ready(function($) {
-            $('#rmt-add-tracking').on('click', function() {
-                var html = '<tr>' +
-                    '<td><input type="text" name="rmt_tracking_numbers[]" class="regular-text" placeholder="e.g., HT123456789GB" /></td>' +
-                    '<td><input type="text" name="rmt_service_types[]" class="regular-text" placeholder="e.g., Tracked 24" /></td>' +
-                    '<td>-</td>' +
-                    '<td><button type="button" class="button rmt-refresh-tracking">' + '<?php esc_js( __( 'Check Status', 'royal-mail-tracking' ) ); ?>' + '</button> <button type="button" class="button rmt-remove-tracking" style="color: #dc3545;"><?php esc_js( __( 'Remove', 'royal-mail-tracking' ) ); ?></button></td>' +
-                    '</tr>';
-                $('#rmt-tracking-list').append(html);
-            });
-
-            $(document).on('click', '.rmt-remove-tracking', function() {
-                $(this).closest('tr').remove();
-            });
-
-            $(document).on('click', '.rmt-refresh-tracking', function() {
-                var row = $(this).closest('tr');
-                var trackingNumber = row.find('input[name="rmt_tracking_numbers[]"]').val();
-                var nonce = '<?php echo wp_create_nonce( "rmt_ajax_nonce" ); ?>';
-
-                if (!trackingNumber) {
-                    alert('<?php esc_js( __( 'Please enter a tracking number.', 'royal-mail-tracking' ) ); ?>');
-                    return;
-                }
-
-                $(this).prop('disabled', true).text('<?php esc_js( __( 'Checking...', 'royal-mail-tracking' ) ); ?>');
-                $(this).after('<span class="spinner is-active"></span>');
-
-                $.ajax({
-                    url: ajaxurl,
-                    type: 'POST',
-                    data: {
-                        action: 'rmt_get_tracking',
-                        tracking_number: trackingNumber,
-                        nonce: nonce,
-                        order_id: '<?php echo $post->ID; ?>'
-                    },
-                    success: function(response) {
-                        row.find('.rmt-remove-tracking').prop('disabled', false).prev().prop('disabled', false);
-                        if (response.success) {
-                            row.find('td:nth-child(3)').text(response.data.status);
-                            row.addClass('rmt-row-' + response.data.status_class);
-                            $('.rmt-status-message').removeClass('rmt-status-error').addClass('rmt-status-success').html(response.data.message).show();
-                        } else {
-                            $('.rmt-status-message').removeClass('rmt-status-success').addClass('rmt-status-error').html(response.data.message || '<?php esc_js( __( 'Failed to fetch tracking.', 'royal-mail-tracking' ) ); ?>').show();
-                        }
-                    },
-                    error: function() {
-                        row.find('.rmt-remove-tracking').prop('disabled', false).prev().prop('disabled', false);
-                        $('.rmt-status-message').removeClass('rmt-status-success').addClass('rmt-status-error').html('<?php esc_js( __( 'Error fetching tracking data.', 'royal-mail-tracking' ) ); ?>').show();
-                    }
-                });
-            });
-        });
-        </script>
         <?php
     }
 
@@ -373,17 +316,48 @@ class RoyalMail_Tracking_Admin {
     }
 
     /**
-     * Enqueue admin scripts.
+     * Enqueue admin scripts and styles.
      *
      * @param string $hook The current admin page hook.
      */
     public function enqueue_admin_scripts( $hook ) {
-        if ( in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
-            $screen = get_current_screen();
-            if ( $screen && 'shop_order' === $screen->post_type ) {
-                wp_enqueue_script( 'jquery' );
-            }
+        if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+            return;
         }
+
+        $screen = get_current_screen();
+        if ( ! $screen || 'shop_order' !== $screen->post_type ) {
+            return;
+        }
+
+        wp_enqueue_style(
+            'rmt-admin-css',
+            $this->plugin_url . 'assets/css/admin.css',
+            array(),
+            $this->version
+        );
+
+        wp_enqueue_script(
+            'rmt-admin-js',
+            $this->plugin_url . 'assets/js/admin.js',
+            array( 'jquery' ),
+            $this->version,
+            true
+        );
+
+        wp_localize_script( 'rmt-admin-js', 'rmt_admin', array(
+            'ajax_url'     => admin_url( 'admin-ajax.php' ),
+            'nonce'        => wp_create_nonce( 'rmt_ajax_nonce' ),
+            'order_id'     => absint( get_the_ID() ),
+            'strings'      => array(
+                'check_status'   => __( 'Check Status', 'royal-mail-tracking' ),
+                'remove'         => __( 'Remove', 'royal-mail-tracking' ),
+                'checking'       => __( 'Checking...', 'royal-mail-tracking' ),
+                'enter_number'   => __( 'Please enter a tracking number.', 'royal-mail-tracking' ),
+                'fetch_failed'   => __( 'Failed to fetch tracking.', 'royal-mail-tracking' ),
+                'fetch_error'    => __( 'Error fetching tracking data.', 'royal-mail-tracking' ),
+            ),
+        ) );
     }
 
     /**
