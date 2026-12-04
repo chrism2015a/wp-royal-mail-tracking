@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Royal Mail Tracking
  * Description: Add Royal Mail tracking information to WooCommerce orders and allow customers to check delivery status.
- * Version: 1.0.1
+ * Version: 1.0.3
  * Author: Royal Mail Tracking
  * Author URI: https://github.com/
  * License: GPL v2 or later
@@ -19,6 +19,17 @@
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
+}
+
+// Define plugin constants early so all classes can access them.
+if ( ! defined( 'RMT_PLUGIN_DIR' ) ) {
+    define( 'RMT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+}
+if ( ! defined( 'RMT_PLUGIN_URL' ) ) {
+    define( 'RMT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+}
+if ( ! defined( 'RMT_VERSION' ) ) {
+    define( 'RMT_VERSION', '1.0.3' );
 }
 
 /**
@@ -80,7 +91,7 @@ class RoyalMail_Tracking {
         $this->plugin_dir  = trailingslashit( plugin_dir_path( __FILE__ ) );
         $this->plugin_url  = trailingslashit( plugin_dir_url( __FILE__ ) );
         $this->plugin_basename = plugin_basename( __FILE__ );
-        $this->version     = '1.0.0';
+        $this->version     = '1.0.3';
 
         $this->init_hooks();
     }
@@ -267,14 +278,3 @@ class RoyalMail_Tracking {
 
 // Initialize the plugin.
 RoyalMail_Tracking::get_instance();
-
-// Define plugin constants for use across classes.
-if ( ! defined( 'RMT_PLUGIN_DIR' ) ) {
-    define( 'RMT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
-}
-if ( ! defined( 'RMT_PLUGIN_URL' ) ) {
-    define( 'RMT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-}
-if ( ! defined( 'RMT_VERSION' ) ) {
-    define( 'RMT_VERSION', '1.0.2' );
-}
